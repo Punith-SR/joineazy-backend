@@ -11,21 +11,35 @@ const groupRoutes = require('./routes/groups');
 
 const app = express();
 
-app.use(cors());
+// ✅ FIXED CORS CONFIG
+const allowedOrigins = [
+  "http://localhost:3000",
+  "https://joineazy-frontend.netlify.app"
+];
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+  })
+);
+
 app.use(express.json());
 
-// Connect MongoDB
+// ✅ CONNECT TO MONGODB
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log('✅ MongoDB Connected'))
   .catch(err => console.log('❌ MongoDB Error:', err));
 
-// Routes
+// ✅ ROUTES
 app.use('/api/auth', authRoutes);
 app.use('/api/assignments', assignmentRoutes);
 app.use('/api/submissions', submissionRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/groups', groupRoutes);
 
+// ✅ START SERVER
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
 
