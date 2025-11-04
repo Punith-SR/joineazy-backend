@@ -11,21 +11,26 @@ const groupRoutes = require('./routes/groups');
 
 const app = express();
 
-// ✅ FIXED CORS CONFIG
+// ✅ Fix CORS here
 const allowedOrigins = [
   "http://localhost:3000",
   "https://joineazy-frontend.netlify.app"
 ];
 
-app.use(
-  cors({
-    origin: allowedOrigins,
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    credentials: true,
-  })
-);
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  credentials: true,
+}));
 
 app.use(express.json());
+
 
 // ✅ CONNECT TO MONGODB
 mongoose.connect(process.env.MONGODB_URI)
